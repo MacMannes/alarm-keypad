@@ -1,6 +1,6 @@
 # Homeyduino — compatibility contract
 
-Status: baseline verified in the vendored library; Rust adapter not built yet. Source: [Homey.h](https://github.com/MacMannes/homey-alarm-keypad/blob/4ec2336/lib/homey/Homey.h), [Homey.cpp](https://github.com/MacMannes/homey-alarm-keypad/blob/4ec2336/lib/homey/Homey.cpp), [main.cpp](https://github.com/MacMannes/homey-alarm-keypad/blob/4ec2336/src/main.cpp).
+Status: baseline verified in the vendored library; Rust adapter not built yet. Source: [Homey.h](https://github.com/MacMannes/alarm-keypad/blob/4ec2336/lib/homey/Homey.h), [Homey.cpp](https://github.com/MacMannes/alarm-keypad/blob/4ec2336/lib/homey/Homey.cpp), [main.cpp](https://github.com/MacMannes/alarm-keypad/blob/4ec2336/src/main.cpp).
 
 ## Protocol baseline
 

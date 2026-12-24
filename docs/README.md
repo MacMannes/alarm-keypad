@@ -16,4 +16,4 @@ This documentation provides the functional specification and development plan fo
 | [Migration](migration.md) | Toolchain, data, flash, release and rollback |
 | [Test plan](testing.md) | Automated, physical and end-to-end acceptance tests |
 
-Baseline: [commit 4ec2336](https://github.com/MacMannes/homey-alarm-keypad/commit/4ec23361192ada3f129271365286e781ea89209a), 10 May 2025. Static analysis only; no compilation, flashing or hardware tests performed. In a conflict, the code is evidence of existing behavior; these docs describe intended future behavior. Production configuration, WiFi credentials, entity IDs and PINs are not included.
+Baseline: [commit 4ec2336](https://github.com/MacMannes/alarm-keypad/commit/4ec23361192ada3f129271365286e781ea89209a), 10 May 2025. Static analysis only; no compilation, flashing or hardware tests performed. In a conflict, the code is evidence of existing behavior; these docs describe intended future behavior. Production configuration, WiFi credentials, entity IDs and PINs are not included.

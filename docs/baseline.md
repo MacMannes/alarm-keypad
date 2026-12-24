@@ -1,13 +1,13 @@
 # C++ baseline and findings
 
-Source: [commit 4ec2336](https://github.com/MacMannes/homey-alarm-keypad/commit/4ec23361192ada3f129271365286e781ea89209a). 29 files, including vendored Homeyduino code, build configuration and documentation. Static analysis; no runtime defects reproduced.
+Source: [commit 4ec2336](https://github.com/MacMannes/alarm-keypad/commit/4ec23361192ada3f129271365286e781ea89209a). 29 files, including vendored Homeyduino code, build configuration and documentation. Static analysis; no runtime defects reproduced.
 
 ## Features and evidence
 
 | Component | Source | Existing behavior |
 |---|---|---|
-| Application | [main.cpp](https://github.com/MacMannes/homey-alarm-keypad/blob/4ec2336/src/main.cpp) | Keypresses, PIN, commands, display, Homey and HTTP |
-| States | [States.h](https://github.com/MacMannes/homey-alarm-keypad/blob/4ec2336/src/States.h), [AlarmState.hpp](https://github.com/MacMannes/homey-alarm-keypad/blob/4ec2336/src/AlarmState.hpp) | Duplicate mode definitions |
+| Application | [main.cpp](https://github.com/MacMannes/alarm-keypad/blob/4ec2336/src/main.cpp) | Keypresses, PIN, commands, display, Homey and HTTP |
+| States | [States.h](https://github.com/MacMannes/alarm-keypad/blob/4ec2336/src/States.h), [AlarmState.hpp](https://github.com/MacMannes/alarm-keypad/blob/4ec2336/src/AlarmState.hpp) | Duplicate mode definitions |
 | LEDs | StatusLEDs.hpp, LED.hpp | PWM, 500 ms toggles while state is unconfirmed |
 | Backlight | Backlight.hpp | Off at startup, on at keypress, 60 s timeout |
 | WiFi | WifiService.hpp | Connect at boot; application waits for WiFi |

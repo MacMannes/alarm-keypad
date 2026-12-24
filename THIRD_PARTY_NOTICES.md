@@ -16,7 +16,7 @@ The planned Rust firmware will use the project GPL-3.0-only license and replace 
 - Upstream: [athombv/homey-arduino-library](https://github.com/athombv/homey-arduino-library); see [its GPL license](https://github.com/athombv/homey-arduino-library/blob/master/LICENSE).
 - The [Homeyduino project credits](https://github.com/athombv/com.athom.homeyduino#license-and-credits) identify Renze Nicolai as the developer and Athom B.V. as copyright holder (2017); Homey and Homeyduino are trademarks of Athom B.V.
 - License: GNU GPL version 3 as declared upstream; the library's original license text is included in [lib/homey/LICENSE](lib/homey/LICENSE).
-- The vendored header reports protocol/library version 1.0.2. Exact upstream revision and all historical modifications have not yet been established. The baseline containing the vendored code is [4ec2336](https://github.com/MacMannes/homey-alarm-keypad/commit/4ec23361192ada3f129271365286e781ea89209a).
+- The vendored header reports protocol/library version 1.0.2. Exact upstream revision and all historical modifications have not yet been established. The baseline containing the vendored code is [4ec2336](https://github.com/MacMannes/alarm-keypad/commit/4ec23361192ada3f129271365286e781ea89209a).
 - This documentation change restores the license text and attribution; it does not change library code. Before publishing a modified version, identify changes and dates and include required notices.
 
 ## Legacy dependency inventory

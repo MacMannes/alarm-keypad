@@ -56,3 +56,7 @@ The owner decides backend selection, Eufy mode mapping, PIN policy and any devia
 ## Language
 
 Use English for all repository contents: code, identifiers, comments, documentation, tests, commit messages, pull requests, issues, and technical UI/configuration strings unless preserving existing localized user-facing text. Preserve existing Dutch keypad display labels as intentional product behavior unless the owner requests localization changes. Communicate with the owner in Dutch by default; conversation language does not change repository language.
+
+## Licensing and attribution
+
+Use GPL-3.0-only as the project's license for new firmware code, subject to third-party terms. Preserve the existing MIT notice. Read [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) before introducing, copying or adapting code, adding a dependency, or preparing a release. Retain applicable upstream licenses and copyright notices. Identify changes and provenance of vendored code. Verify all resolved direct and transitive licenses, including assets; add a CI license check when the Rust workspace exists. Never copy or include the legacy musical easter egg in new firmware without necessary rights. Do not claim that license documentation alone establishes full compliance.

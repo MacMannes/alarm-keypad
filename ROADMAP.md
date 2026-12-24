@@ -8,6 +8,8 @@ Goal: migrate the existing ESP32 firmware without replacing hardware, with secur
 
 - [x] Statically analyze all 29 files at C++ baseline `4ec2336`.
 - [x] Document hardware profiles, existing operation and relevant Homey contracts.
+- [x] Adopt the GPL-3.0-only project license and preserve existing third-party license notices.
+- [ ] Complete the resolved dependency and asset license audit; add a license gate to Rust CI when the workspace exists.
 - [ ] Safely preserve the working firmware, flash/partition information and local configuration; no secrets in git.
 - [ ] Get Home Assistant running on the ODROID-N2+ with an operational MQTT broker.
 - [ ] Verify Eufy model, integration, six modes, actual state and external mode changes.

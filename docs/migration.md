@@ -2,7 +2,7 @@
 
 ## Branch policy
 
-`main` remains the existing C++ production reference. `rust` is the documentation and development branch. Small feature commits/branches; no merge to main or release without review/explicit approval. Preserve relevant copyright and license notices (root MIT; check provenance and rights of vendored library/assets before reuse).
+`main` remains the existing C++ production reference. `rust` is the documentation and development branch. Small feature commits/branches; no merge to main or release without review/explicit approval. Preserve relevant copyright and license notices (project GPL-3.0-only; original MIT notice retained; additional third-party terms apply). See [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). Check provenance and rights of vendored library/assets before reuse.
 
 ## Preparation on macOS
 
@@ -35,7 +35,7 @@ Legacy Arduino Preferences namespace `keypad`, key `pinCode` (plaintext in old s
 
 ## CI, releases and operational management
 
-Work in small commits with test evidence. Add Rust host fmt/clippy/tests and target firmware build separately; pin actual toolchain. Do not remove existing C++ CI before the rollback strategy is accepted. No production credentials in CI. Release artifact includes version, build ID, target, checksum and signing information. Follow [test plan](testing.md). Trial with separate backend/test setup; never two active backends. After at least seven days of representative stability and owner acceptance: discuss release/merge. Rollback procedure remains documented.
+Work in small commits with test evidence. Add Rust host fmt/clippy/tests and target firmware build separately; pin actual toolchain. Do not remove existing C++ CI before the rollback strategy is accepted. No production credentials in CI. Verify resolved dependency licenses, retain notices, and meet applicable source and distribution obligations before release. Release artifact includes version, build ID, target, checksum and signing information. Follow [test plan](testing.md). Trial with separate backend/test setup; never two active backends. After at least seven days of representative stability and owner acceptance: discuss release/merge. Rollback procedure remains documented.
 
 ## Roles: ChatGPT / Codex via Pi Harness
 

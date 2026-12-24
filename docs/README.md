@@ -6,6 +6,7 @@ This documentation provides the functional specification and development plan fo
 |---|---|
 | [AGENTS.md](../AGENTS.md) | Development and safety rules for AI agents and developers |
 | [ROADMAP.md](../ROADMAP.md) | Phases, gates and open decisions |
+| [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | License policy, third-party notices and pending audit |
 | [Baseline](baseline.md) | Findings from the existing C++ code |
 | [Hardware](hardware.md) | Pin assignments, keypad profiles and peripherals |
 | [Architecture](architecture.md) | Rust modules, state machine and backend selection |

@@ -1,6 +1,8 @@
-# homey-alarm-keypad
+# Alarm Keypad
 
 This is a work in progress.
+
+The existing ESP32 alarm keypad integrates with Homey. The Rust migration on the `rust` branch adds planned Home Assistant (MQTT) support alongside Homeyduino compatibility.
 
 ## WiFi Config
 
@@ -34,3 +36,7 @@ file by running the following command:
 ```bash
 pio run -t compiledb
 ```
+
+## License
+
+The project is licensed under [GNU GPL version 3](LICENSE.md) (GPL-3.0-only). The original MIT notice is preserved in [LICENSE-MIT.md](LICENSE-MIT.md). The legacy C++ firmware uses separately licensed third-party components, including ElegantOTA under AGPL-3.0. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for component licenses, attribution, open audit items and release conditions.

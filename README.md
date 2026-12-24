@@ -1,5 +1,7 @@
 # homey-alarm-keypad
 
+> **Rust migration (design phase):** this branch retains the original C++ firmware as its reference. See the [roadmap](ROADMAP.md), [developer instructions](AGENTS.md) and [technical documentation](docs/README.md). No Rust firmware is ready to flash yet.
+
 This is a work in progress.
 
 ## WiFi Config

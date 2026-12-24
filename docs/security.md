@@ -1,42 +1,42 @@
-# Beveiligingsontwerp en dreigingsmodel
+# Security design and threat model
 
-Status: ontwerp; geen beveiligingstest uitgevoerd. Dit is een aanvullend bedieningsapparaat, geen gecertificeerde alarmcentrale. Het bestaande Eufy-alarm moet onafhankelijk blijven werken.
+Status: design; no security tests performed. This is a supplementary control device, not a certified alarm control panel. The existing Eufy alarm must continue to work independently.
 
-## Dreigingen en resultaten
+## Threats and outcomes
 
-| Dreiging | Controle | Veilig gedrag bij fout |
+| Threat | Control | Safe behavior on failure |
 |---|---|---|
-| PIN raden / observeren | Masking, strikte invoer, rate limit, bounded buffer, geen logging | Geen opdracht |
-| Toegang tot netwerk | TLS, brokercredentials, ACL, netwerksegmentatie | Niet verbinden / geen opdracht |
-| Vervalste/stale status | Authority, sync, sessie, lease, werkelijke observatie | UNKNOWN/OFFLINE |
-| Replay of dubbel commando | IDs, sessies, deadline, dedup, geen retained request | Geen nieuwe uitvoering |
-| Homey legacy HTTP | Opt-in en lokaal beperkte peer/pairing | Geen legacy-listener in MQTT-modus |
-| Onbevoegde config/firmware | Geauthenticeerde provisioning, update-verificatie, rollback | Weiger wijziging |
-| Stroomuitval, reboot, corrupt NVS | Versioned atomic opslag, safe defaults, recovery | Geen universele PIN / geen ongeverifieerde status |
-| Fysieke toegang tot ESP32 | Dreigingsmodel en optionele NVS-encryption, secure boot/flash-encryption na onderzoek | Keypad niet als tamper-proof beschouwen |
+| PIN guessing / observation | Masking, strict input, rate limit, bounded buffer, no logging | No command |
+| Network access | TLS, broker credentials, ACL, network segmentation | Do not connect / no command |
+| Forged/stale state | Authority, sync, session, lease, actual observation | UNKNOWN/OFFLINE |
+| Replay or duplicate command | IDs, sessions, deadline, deduplication, no retained request | No new execution |
+| Legacy Homey HTTP | Opt-in and locally restricted peer/pairing | No legacy listener in MQTT mode |
+| Unauthorized config/firmware | Authenticated provisioning, update verification, rollback | Reject change |
+| Power loss, reboot, corrupt NVS | Versioned atomic storage, safe defaults, recovery | No universal PIN / no unverified state |
+| Physical access to ESP32 | Threat model and optional NVS encryption, secure boot/flash encryption after assessment | Do not treat keypad as tamper-proof |
 
-## PIN-beleid (voorstel, eigenaar beslist)
+## PIN policy (proposal; owner decides)
 
-- Eerste provisioning vereist een gebruikersgekozen PIN in een lokale, geautoriseerde setup; geen vaste standaard. Invoer uitsluitend ASCII-cijfers en een expliciet gekozen lengtebereik (voorstel 4–8 met voorkeur voor langere PIN; behoud bestaande lengte bij gecontroleerde migratie indien verantwoord).
-- Gebruik een random salt en passende, onderhouden verifier/KDF; time/memory budget op hardware meten. Korte PIN's hebben weinig entropie; een hash alleen beschermt niet tegen offline gokken. Overweeg apparaatgebonden secret en NVS-encryption na threat/recovery-onderzoek. Geen zelfontworpen cryptografie.
-- Vergelijk verifier met geschikte constant-time methode, begrens pogingen, wipe/geen onnodige plaintext kopieën. Geen PIN, verifier, individuele toets of PIN-wijzigingsgegevens loggen.
-- Voorstel: na 5 mislukte pogingen oplopende tijdelijke wachttijd, maximum en recovery expliciet vaststellen. Persist counters/lockout op verantwoorde wijze (flashwear en stroomuitval meenemen); bij reboot mag lockout niet verdwijnen. Als klok niet beschikbaar: conservatieve herstelprocedure; geen lockout-bypass. Bewaar onafhankelijke toegang via Eufy-app/fysieke alarmcentrale.
-- Invoer na inactivity wissen (voorstel 30 s), maximale buffer afgeleid van PIN/command syntax; overflow/invalid input wist de hele aanvraag. PIN-wijziging valideert oude én nieuwe PIN en bevestigt uitsluitend na geslaagde write/readback. Geen success bij fout.
-- Recovery alleen na fysieke/geautoriseerde provisioning, geen hardcoded master PIN of verborgen bypass.
+- Initial provisioning requires a user-selected PIN in a local, authorized setup; no fixed default. Input is ASCII digits only and follows an explicitly selected length range (proposed 4–8, preferably longer; preserve existing length on controlled migration if justified).
+- Use a random salt and a suitable maintained verifier/KDF; measure time/memory budget on hardware. Short PINs have low entropy; a hash alone does not prevent offline guessing. Consider a device-bound secret and NVS encryption after threat/recovery assessment. No custom cryptography.
+- Compare verifier using an appropriate constant-time method, bound attempts, wipe/avoid unnecessary plaintext copies. Never log PIN, verifier, individual keypress or PIN change data.
+- Proposal: after 5 failed attempts, an escalating temporary delay; explicitly agree maximum and recovery. Persist counters/lockout responsibly (consider flash wear and power loss); lockout must not disappear on reboot. If clock unavailable: conservative recovery procedure; no lockout bypass. Preserve independent access via Eufy app/physical control panel.
+- Clear input after inactivity (proposed 30 s); maximum buffer derived from PIN/command syntax; overflow/invalid input clears entire request. PIN changes validate both old and new PIN and confirm only after successful write/readback. No success on failure.
+- Recovery only via physical/authorized provisioning, no hardcoded master PIN or hidden bypass.
 
-## Netwerk en configuratie
+## Network and configuration
 
-- Bij voorkeur lokaal netwerk. MQTT via TLS, servercertificaat en hostname check, veilige klok, unieke credentials, beperkte ACL. Geen anoniem toegang, geen internet port-forward.
-- Config page alleen wanneer expliciet ingeschakeld, tijdgebonden of lokaal fysiek geactiveerd; geauthenticeerde sessie, CSRF bescherming voor mutaties, requestlimieten, geen secrets teruggeven. TLS waar technisch haalbaar; anders veilige, fysieke USB-provisioning als eerste versie. Diagnostiek beperkt tot niet-geheime gegevens.
-- HA bridge valideert alle messages, koppelt alleen overeengekomen modes aan toegestane Eufy-entity. Niets direct uit onbehandelde payload als service/target gebruiken.
-- Homeyduino: legacy HTTP zonder sterke auth; gescheiden lokale peers en bewust opt-in. Compatibiliteit is niet hetzelfde als veiligheid; indien netwerkisolatie niet aantoonbaar is, legacy-modus niet voor productie activeren.
+- Prefer local networking. MQTT over TLS, server certificate and hostname check, trustworthy time, unique credentials and restricted ACL. No anonymous access, no internet port forwarding.
+- Configuration page only when explicitly enabled, time-bounded or locally physically activated; authenticated session, CSRF protection for mutations, request limits, no returning secrets. TLS where technically feasible; otherwise secure physical USB provisioning for the first version. Diagnostics limited to non-secret information.
+- HA bridge validates all messages; maps only agreed modes to allowed Eufy entity. Never directly use untrusted payload as service/target.
+- Homeyduino: legacy HTTP without strong auth; segregated local peers and explicit opt-in. Compatibility does not imply security; if network isolation cannot be demonstrated, do not enable legacy mode in production.
 
-## Flash, OTA en geheimen
+## Flash, OTA and secrets
 
-NVS is op zichzelf geen encryptie. Onderzoek NVS-encryption (anders dan algemene flash-encryption), secure boot en flash encryption aan de hand van board, revisie, recovery en eigenaar-toestemming. Geen eFuse programmeren of onomkeerbare wijzigingen tijdens proof of concept.
+NVS is not encryption by itself. Investigate NVS encryption (distinct from general flash encryption), secure boot and flash encryption based on board, revision, recovery and owner approval. Do not program eFuses or make irreversible changes during the proof of concept.
 
-Firmware-update: geautoriseerde bron, image-integriteitscontrole en cryptografische authenticiteit (bijv. ondertekende image/manifest met veilige sleutelopslag); correcte board/partitie/versie; voorkomen dat verkeerde of beschadigde image boot. A/B rollback indien ruimte, beperkte boot self-test (I/O, storage, state init; netwerkstoring mag niet oneindig rollback veroorzaken), pas mark-valid na voldoende lokale checks; demonstratie USB-recovery.
+Firmware updates: authorized source, image integrity checks and cryptographic authenticity (e.g. signed image/manifest with secure key storage); correct board/partition/version; prevent incorrect or corrupt images from booting. A/B rollback if capacity allows, bounded boot self-test (I/O, storage, state initialization; network outages must not cause endless rollback), mark-valid only after sufficient local checks; demonstrate USB recovery.
 
-Geen secrets in git, issues, CI-log, buildartefacten, documentatie of screenshots. Werkelijke provisioningdata buiten versiebeheer. Bescherm eventuele flashbackup als secret, omdat die credentials en PIN-informatie kan bevatten.
+No secrets in git, issues, CI logs, build artifacts, docs or screenshots. Actual provisioning data outside version control. Protect any flash backup as a secret because it may contain credentials and PIN information.
 
-Referenties: [ESP-IDF OTA](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/ota.html), [Flash Encryption](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/security/flash-encryption.html).
+References: [ESP-IDF OTA](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/ota.html), [Flash Encryption](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/security/flash-encryption.html).

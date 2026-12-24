@@ -1,18 +1,18 @@
-# Technische documentatie — Alarm Keypad Rust
+# Technical documentation — Alarm Keypad Rust
 
-Deze documentatie vormt de functionele specificatie en het ontwikkelplan voor de Rust-port. Ze beschrijft zowel de vastgestelde C++-baseline als ontwerpvoorstellen die nog moeten worden geïmplementeerd en getest.
+This documentation provides the functional specification and development plan for the Rust port. It describes both the verified C++ baseline and design proposals that still need implementation and testing.
 
-| Document | Onderwerp |
+| Document | Subject |
 |---|---|
-| [AGENTS.md](../AGENTS.md) | Werk- en veiligheidsafspraken voor AI en ontwikkelaars |
-| [ROADMAP.md](../ROADMAP.md) | Fasering, gates en open beslissingen |
-| [Baseline](baseline.md) | Bevindingen uit de bestaande C++-code |
-| [Hardware](hardware.md) | Pinbezetting, keypadprofielen en periferie |
-| [Architectuur](architecture.md) | Rust-modules, state machine en backendkeuze |
-| [MQTT](mqtt-protocol.md) | Voorgesteld versieerbaar protocol en HA-integratie |
-| [Homeyduino](homeyduino.md) | Bestaand wire protocol en compatibiliteit |
-| [Beveiliging](security.md) | Dreigingsmodel en verplichte controles |
-| [Migratie](migration.md) | Toolchain, data, flash, release en rollback |
-| [Testplan](testing.md) | Automatische, fysieke en end-to-end acceptatie |
+| [AGENTS.md](../AGENTS.md) | Development and safety rules for AI agents and developers |
+| [ROADMAP.md](../ROADMAP.md) | Phases, gates and open decisions |
+| [Baseline](baseline.md) | Findings from the existing C++ code |
+| [Hardware](hardware.md) | Pin assignments, keypad profiles and peripherals |
+| [Architecture](architecture.md) | Rust modules, state machine and backend selection |
+| [MQTT](mqtt-protocol.md) | Proposed versioned protocol and HA integration |
+| [Homeyduino](homeyduino.md) | Existing wire protocol and compatibility |
+| [Security](security.md) | Threat model and mandatory controls |
+| [Migration](migration.md) | Toolchain, data, flash, release and rollback |
+| [Test plan](testing.md) | Automated, physical and end-to-end acceptance tests |
 
-Baseline: [commit 4ec2336](https://github.com/MacMannes/homey-alarm-keypad/commit/4ec23361192ada3f129271365286e781ea89209a), 10 mei 2025. De analyse is statisch; geen compile-, flash- of hardwaretests uitgevoerd. Bij conflict geldt de code als bewijs voor bestaand gedrag; de docs beschrijven het beoogde toekomstige gedrag. Productieconfiguratie, WiFi-credentials, entity-ID's en PIN's zijn niet opgenomen.
+Baseline: [commit 4ec2336](https://github.com/MacMannes/homey-alarm-keypad/commit/4ec23361192ada3f129271365286e781ea89209a), 10 May 2025. Static analysis only; no compilation, flashing or hardware tests performed. In a conflict, the code is evidence of existing behavior; these docs describe intended future behavior. Production configuration, WiFi credentials, entity IDs and PINs are not included.

@@ -1,10 +1,10 @@
-# Hardware en GPIO
+# Hardware and GPIO
 
-## Vastgesteld uit repository
+## Verified from the repository
 
-Board: ESP32 DOIT DevKit V1 (`esp32doit-devkit-v1` in PlatformIO). LCD: Nokia 5110 / PCD8544 (84×48 pixels). Keypad: 4 rijen, 3 kolommen, layout 1–9, *, 0, #. Buzzer en drie status-LED's. De code kiest momenteel KEYPAD_2.
+Board: ESP32 DOIT DevKit V1 (`esp32doit-devkit-v1` in PlatformIO). LCD: Nokia 5110 / PCD8544 (84×48 pixels). Keypad: 4 rows, 3 columns, layout 1–9, *, 0, #. Buzzer and three status LEDs. The code currently selects KEYPAD_2.
 
-| Functie | GPIO |
+| Function | GPIO |
 |---|---:|
 | LCD RST | 16 |
 | LCD CE | 17 |
@@ -13,11 +13,11 @@ Board: ESP32 DOIT DevKit V1 (`esp32doit-devkit-v1` in PlatformIO). LCD: Nokia 51
 | LCD CLK | 18 |
 | LCD backlight | 22 |
 | Buzzer | 15 |
-| Rood | 32 |
-| Oranje | 4 |
-| Groen | 5 |
+| Red | 32 |
+| Orange | 4 |
+| Green | 5 |
 
-| Matrix | KEYPAD_1 (membraan) | KEYPAD_2 (zwart) |
+| Matrix | KEYPAD_1 (membrane) | KEYPAD_2 (black) |
 |---|---:|---:|
 | R1 | 13 | 12 |
 | R2 | 12 | 33 |
@@ -27,36 +27,38 @@ Board: ESP32 DOIT DevKit V1 (`esp32doit-devkit-v1` in PlatformIO). LCD: Nokia 51
 | C2 | 25 | 13 |
 | C3 | 33 | 26 |
 
-Bronnen: `src/main.cpp`, `src/config.h`, `src/LED.hpp`, `src/Backlight.hpp`, `src/StatusLEDs.hpp` op de baseline.
+Sources: `src/main.cpp`, `src/config.h`, `src/LED.hpp`, `src/Backlight.hpp`, `src/StatusLEDs.hpp` at baseline.
 
-## Modus en LED-gedrag
+## Alarm modes and LED behavior
 
-| Alarmmodus | Code | Eufy-string | Label | LED |
+Existing display labels are intentionally preserved verbatim.
+
+| Alarm mode | Code | Eufy string | Display label | LED |
 |---|---:|---|---|---|
-| Home | 0 | home | THUIS | Groen |
-| Away | 1 | away | AFWEZIG | Rood |
-| Sleep | 2 | custom_1 | SLAPEN | Rood |
-| Alert | 3 | custom_2 | ALERT | Oranje |
-| Schedule | 8 | schedule | SCHEMA | Oranje |
-| Disarmed | 9 | disarmed | DISARMED | Groen |
+| Home | 0 | home | THUIS | Green |
+| Away | 1 | away | AFWEZIG | Red |
+| Sleep | 2 | custom_1 | SLAPEN | Red |
+| Alert | 3 | custom_2 | ALERT | Orange |
+| Schedule | 8 | schedule | SCHEMA | Orange |
+| Disarmed | 9 | disarmed | DISARMED | Green |
 
-Legacy: knipperen bij onbevestigde status (toggle elke 500 ms), constant bij bevestiging; contrast 60, backlight-helderheid 8/10, status-LED 7/10, backlight 60 s na laatste toetsactiviteit uit. De LED-implementatie schaalt helderheid 1–10 naar PWM 25–255 (8-bit).
+Legacy: blink while status is unconfirmed (toggle every 500 ms), constant when confirmed; contrast 60, backlight brightness 8/10, status LED 7/10, backlight off 60 s after last key activity. LED implementation scales brightness 1–10 to PWM 25–255 (8-bit).
 
-Rust-voorstel: gebruik dezelfde kleur bij geverifieerde modus; pending/unknown/offline krijgt onderscheidende indicator en LCD-tekst. Geen groene indicator voor onbekende of niet-geverifieerde status. Behoud historie niet als actuele zekerheid. Nieuwe signaalpatronen fysiek testen en door eigenaar laten goedkeuren.
+Rust proposal: use the same color for verified modes; pending/unknown/offline has a distinct indicator and LCD text. No green indicator for unknown or unverified state. Do not present history as current certainty. Physically test new signaling patterns and obtain owner approval.
 
-## Implementatie
+## Implementation
 
-- Twee expliciete hardwareprofielen, selecteerbaar bij provisioning/build; geen pinnen dupliceren.
-- Matrix-scanning met debounce, veilige high-impedance/idle-configuratie en beleid voor meerdere gelijktijdige toetsen (weigeren bij ambiguïteit).
-- PCD8544 driver via SPI (of gecontroleerd GPIO als nodig); bevestig klok, contrast, timing, clipping en glyphs.
-- LEDC/PWM-resources voor drie LED's, backlight en buzzer reserveren; controleer timer/channel-conflicten (buzzer verandert frequentie, LED's niet).
-- Monotone timers, geen blocking delay in toetsenloop. Begrensde sound feedback kan onafhankelijk afspelen.
-- Bevestig fysieke polariteit, stroombegrenzing, voeding, keypadbedrading en type buzzer; deze volgen niet volledig uit software.
+- Two explicit hardware profiles, selectable during provisioning/build; no duplicate pin allocation.
+- Matrix scanning with debounce, safe high-impedance/idle configuration and policy for simultaneous keys (reject ambiguity).
+- PCD8544 driver via SPI (or controlled GPIO if necessary); verify clock, contrast, timing, clipping and glyphs.
+- Allocate LEDC/PWM resources for three LEDs, backlight and buzzer; check timer/channel conflicts (buzzer changes frequency, LEDs do not).
+- Monotonic timers, no blocking delay in keypad loop. Bounded sound feedback can play independently.
+- Verify physical polarity, current limiting, supply, keypad wiring and buzzer type; software does not fully establish these.
 
-## Verificatie vóór flashing
+## Verification before flashing
 
-ESP32 GPIO2, GPIO5, GPIO12 en GPIO15 zijn strapping-pins. Bestaande bedrading niet zomaar wijzigen; controleer boot met voeding, actieve toetsen en aangesloten periferie. Meet flashcapaciteit en identificeer board/module/revisie, partitie-indeling en beschikbare heap. Test eerst op spare board indien beschikbaar.
+ESP32 GPIO2, GPIO5, GPIO12 and GPIO15 are strapping pins. Do not arbitrarily change existing wiring; check boot with power, active keys and attached peripherals. Measure flash capacity and identify board/module/revision, partition layout and available heap. Test on a spare board first if available.
 
-Referentie: [ESP-IDF GPIO](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html).
+Reference: [ESP-IDF GPIO](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html).
 
-Dit is een functioneel pinregister, geen elektrisch schema of vastgestelde fysieke printlayout.
+This is a functional pin register, not an electrical schematic or verified physical PCB layout.

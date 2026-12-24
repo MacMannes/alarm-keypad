@@ -1,56 +1,58 @@
 # AGENTS.md — Alarm Keypad Rust migration
 
-## Doel en status
+## Goal and status
 
-Ontwikkel een leesbare, betrouwbare Rust-firmware voor het bestaande ESP32-alarmkeypad, met Home Assistant (MQTT) als primaire backend en Homeyduino als optionele compatibiliteitsbackend.
+Develop readable, reliable Rust firmware for the existing ESP32 alarm keypad, with Home Assistant (MQTT) as the primary backend and Homeyduino as an optional compatibility backend.
 
-Dit is een migratie vanuit de C++/Arduino-firmware op commit `4ec23361192ada3f129271365286e781ea89209a`. De Rust-implementatie is bij aanmaak van deze documentatie nog niet gestart. `main` blijft de referentie voor de bestaande firmware tot de eigenaar een release en merge goedkeurt.
+This is a migration from the C++/Arduino firmware at commit `4ec23361192ada3f129271365286e781ea89209a`. The Rust implementation had not yet started when this documentation was created. `main` remains the reference for the existing firmware until the owner approves a release and merge.
 
-## Lees eerst
+## Read first
 
 - [Roadmap](ROADMAP.md)
-- [Architectuur](docs/architecture.md)
+- [Architecture](docs/architecture.md)
 - [Hardware](docs/hardware.md)
-- [Migratie](docs/migration.md)
-- [Beveiliging](docs/security.md)
-- [Testplan](docs/testing.md)
-- [MQTT-contract](docs/mqtt-protocol.md) en [Homeyduino-contract](docs/homeyduino.md)
+- [Migration](docs/migration.md)
+- [Security](docs/security.md)
+- [Test plan](docs/testing.md)
+- [MQTT contract](docs/mqtt-protocol.md) and [Homeyduino contract](docs/homeyduino.md)
 
-## Werkwijze voor iedere wijziging
+## Workflow for every change
 
-1. Lees de betreffende bestaande C++-code en tests; leg verschillen vast.
-2. Werk in kleine, reviewbare commits met één doel. Bewaar bestaande functionaliteit of documenteer een afwijking expliciet.
-3. Schrijf gewone, idiomatische Rust; leesbaarheid gaat boven micro-optimalisatie.
-4. Houd de alarm-core vrij van ESP32, netwerk, tijdbron en persistentie; geef tijd en gebeurtenissen expliciet door.
-5. Gebruik getypeerde enums, bounded buffers, expliciete `Result`-foutafhandeling en betekenisvolle namen. Geen `unsafe` in eigen applicatiecode; geen `unwrap()` of `expect()` op runtime-I/O of onbetrouwbare input.
-6. Laat netwerkcallbacks uitsluitend gevalideerde events aanbieden; één eigenaar verwerkt alarmstatus en UI. Geen lange blocking delays, onbeperkte wachtrijen of onnodige async-runtime.
-7. Behoud pinbezetting, toetsencommando's en Homeyduino-identiteit tenzij de eigenaar een wijziging goedkeurt.
-8. Pin geteste toolchain-, ESP-IDF- en dependencyversies; commit Cargo.lock voor de firmware. Verifieer API's tegen officiële documentatie. Voeg geen dependency toe zonder reden.
-9. Beschrijf tests, resultaten, beperkingen en rollback in de commit/PR. Claim nooit een test die niet werkelijk is uitgevoerd.
-10. Werk ROADMAP en de relevante docs bij wanneer een beslissing of acceptatiecriterium wijzigt.
+1. Read the relevant existing C++ code and tests; document differences.
+2. Work in small, reviewable, single-purpose commits. Preserve existing functionality or explicitly document deviations.
+3. Write plain, idiomatic Rust; readability takes priority over micro-optimization.
+4. Keep the alarm core independent of ESP32, networking, clock sources and persistence; pass time and events explicitly.
+5. Use typed enums, bounded buffers, explicit `Result` error handling and meaningful names. No `unsafe` in application code; no `unwrap()` or `expect()` on runtime I/O or untrusted input.
+6. Have network callbacks submit validated events only; a single owner processes alarm state and UI. No lengthy blocking delays, unbounded queues or unnecessary async runtime.
+7. Preserve pin assignments, keypad commands and Homeyduino identity unless the owner approves a change.
+8. Pin tested toolchain, ESP-IDF and dependency versions; commit Cargo.lock for the firmware. Verify APIs against official documentation. Justify every dependency.
+9. Describe tests, results, limitations and rollback in the commit/PR. Never claim a test that has not actually been run.
+10. Update ROADMAP and relevant docs when a decision or acceptance criterion changes.
 
-## Veiligheidsinvarianten (verplicht)
+## Mandatory safety invariants
 
-- Eufy is bron van waarheid voor de actuele alarmmodus. Een API-acceptatie, MQTT-PUBACK of verzonden trigger is geen bevestiging van Eufy.
-- Bij startup, reconnect, onbekende of verlopen status: expliciet synchroniseren; nooit stilzwijgend Home/Disarmed aannemen.
-- De geselecteerde backend is de enige die alarmacties en gezaghebbende status aanlevert. Geen automatische failover tussen Homey en HA.
-- Verkeerde, lege, ongeldige of te lange PIN/invoer: nooit een opdracht sturen. Strikte command parsing; geen PIN of afzonderlijke toetsen loggen. PIN-verificatie lokaal, geen PIN in MQTT, URL of log.
-- Beperk pogingen ook na reboot; maak foutmeldingen duidelijk zonder geheime details.
-- MQTT alleen via TLS met servercertificaatvalidatie, unieke devicecredentials en least-privilege ACL. Geen retained opdrachten of automatische replay na netwerkverlies.
-- Legacy Homeyduino is geen beveiligd transport; expliciete opt-in en netwerkisolatie vereist. Geen generieke remote GPIO-bediening.
-- Geen secrets, echte entity-ID's of privé-netwerkgegevens in git. Gebruik placeholders en lokale provisioning.
-- OTA moet authenticatie, verificatie, passende partities en rollback hebben. Geen eFuse/secure-boot/flash-encryption wijzigingen zonder expliciete toestemming en herstelplan.
+- Eufy is the source of truth for the actual alarm mode. API acceptance, an MQTT PUBACK or a sent trigger does not confirm the Eufy state.
+- At startup, reconnect, or when state is unknown or stale: explicitly synchronize; never silently assume Home or Disarmed.
+- Only the selected backend may issue alarm actions and supply authoritative state. No automatic failover between Homey and HA.
+- Incorrect, empty, invalid or overlong PIN/input: never send a command. Strict command parsing; never log a PIN or individual keypresses. Verify PIN locally; no PIN in MQTT, URLs or logs.
+- Limit attempts across reboots; provide understandable errors without exposing secrets.
+- MQTT only over TLS with server certificate validation, unique device credentials and least-privilege ACLs. No retained commands or automatic replay after network loss.
+- Legacy Homeyduino is not a secure transport; explicit opt-in and network isolation are required. No generic remote GPIO control.
+- No secrets, real entity IDs or private network details in git. Use placeholders and local provisioning.
+- OTA requires authentication, verification, suitable partitions and rollback. No eFuse, secure boot or flash encryption changes without explicit approval and a recovery plan.
 
-## Build en tests
+## Build and tests
 
-Tot de Rust-workspace bestaat, zijn de onderstaande doelen nog geen uitvoerbare instructies:
+Until the Rust workspace exists, these targets are not yet runnable instructions:
 - Host: `cargo fmt --all -- --check`, `cargo test -p alarm-core`, `cargo clippy -p alarm-core --all-targets -- -D warnings`.
-- ESP32: aparte build met de gepinde Xtensa/ESP-IDF-toolchain; gebruik `xtensa-esp32-espidf`. Leg exacte setup- en flashcommando's vast na de proof of concept.
-- Test alle gevallen uit [testing.md](docs/testing.md), inclusief echte hardware, reconnect, Eufy-confirmatie, Homey Flows en OTA rollback.
-- CI moet hosttests en firmwarebuild gescheiden uitvoeren. Flash nooit productiehardware vanuit CI.
+- ESP32: separate build using the pinned Xtensa/ESP-IDF toolchain; use `xtensa-esp32-espidf`. Document exact setup and flashing commands after the proof of concept.
+- Test all cases in [testing.md](docs/testing.md), including real hardware, reconnect, Eufy confirmation, Homey Flows and OTA rollback.
+- CI must run host tests and firmware builds separately. Never flash production hardware from CI.
 
-## Scope en goedkeuring
+## Scope and approval
 
-De eigenaar beslist over backendkeuze, Eufy-modusmapping, PIN-beleid en eventuele afwijkingen van bestaande bediening. Maak geen wijzigingen aan `main`, publiceer geen firmware, wijzig geen productie-alarmstatus, en flash geen fysiek apparaat zonder expliciete toestemming. Muzikale easter egg is niet-kritisch; hergebruik alleen bestaand materiaal als rechten en toestemming duidelijk zijn. Geen alarmbeveiliging verzwakken om een test te laten slagen.
+The owner decides backend selection, Eufy mode mapping, PIN policy and any deviations from existing operation. Do not modify `main`, publish firmware, change the production alarm state or flash a physical device without explicit approval. The musical easter egg is non-critical; reuse only existing material if rights and permission are clear. Never weaken alarm security to make a test pass.
 
-Documentatie is Nederlandstalig; technische identifiers, code en commitberichten bij voorkeur in Engels.
+## Language
+
+Use English for all repository contents: code, identifiers, comments, documentation, tests, commit messages, pull requests, issues, and technical UI/configuration strings unless preserving existing localized user-facing text. Preserve existing Dutch keypad display labels as intentional product behavior unless the owner requests localization changes. Communicate with the owner in Dutch by default; conversation language does not change repository language.

@@ -1,57 +1,57 @@
-# Homeyduino — compatibiliteitscontract
+# Homeyduino — compatibility contract
 
-Status: baseline geverifieerd in meegeleverde library; Rust-adapter nog niet gebouwd. Bron: [Homey.h](https://github.com/MacMannes/homey-alarm-keypad/blob/4ec2336/lib/homey/Homey.h), [Homey.cpp](https://github.com/MacMannes/homey-alarm-keypad/blob/4ec2336/lib/homey/Homey.cpp), [main.cpp](https://github.com/MacMannes/homey-alarm-keypad/blob/4ec2336/src/main.cpp).
+Status: baseline verified in the vendored library; Rust adapter not built yet. Source: [Homey.h](https://github.com/MacMannes/homey-alarm-keypad/blob/4ec2336/lib/homey/Homey.h), [Homey.cpp](https://github.com/MacMannes/homey-alarm-keypad/blob/4ec2336/lib/homey/Homey.cpp), [main.cpp](https://github.com/MacMannes/homey-alarm-keypad/blob/4ec2336/src/main.cpp).
 
-## Protocolbaseline
+## Protocol baseline
 
-| Veld | Bestaand |
+| Field | Existing |
 |---|---|
 | version | 1.0.2 |
 | id | Alarm Keypad |
 | type | homeyduino |
 | class | remote |
 | Discovery | UDP 46639, index response |
-| Inkomende HTTP | TCP 46639 |
-| Master | registreert IP en poort; initieel onbekend, default port 9999 |
-| Transport | Plain HTTP; geen ingebouwde authenticatie |
+| Inbound HTTP | TCP 46639 |
+| Master | registers IP and port; initially unknown, default port 9999 |
+| Transport | Plain HTTP; no built-in authentication |
 
-Index-JSON bevat id, version, type, class, master en api-lijst met name/type; remote configuration-velden alleen wanneer ingeschakeld (niet voor bestaande applicatie). De bestaande library luistert naar UDP, retourneert index en ondersteunt HTTP index, masterregistratie en action/condition-dispatch. Gebruik een robuuste bounded HTTP-parser, correcte framing en JSON-escaping; geen letterlijke port van de legacy parser.
+Index JSON contains id, version, type, class, master and api list with name/type; remote configuration fields only when enabled (not for existing application). The existing library listens for UDP, returns index and supports HTTP index, master registration and action/condition dispatch. Use a robust, bounded HTTP parser, correct framing and JSON escaping; do not literally port the legacy parser.
 
-## Compatibiliteitsvereisten
+## Compatibility requirements
 
-| Registratie | Type | Argument / resultaat | Semantiek |
+| Registration | Type | Argument / result | Semantics |
 |---|---|---|---|
-| Set Alarm State | act | numerieke legacy mode | huidige code applyState, kan triggeren; exacte Flow-benutting verifiëren |
-| handleEufyStateChange | act | Eufy string (trim/lowercase) | update na waargenomen Eufy-stand, geen nieuwe trigger |
-| Get Alarm State | con | numerieke resultaatcode | in nieuwe code uitsluitend verse bevestigde mode; fout indien onbekend (Flow-compatibiliteit verifiëren) |
-| setAlarmToHome | trg | Boolean true | aanvraag HOME |
-| setAlarmToAway | trg | Boolean true | aanvraag AWAY |
-| setAlarmToSleep | trg | Boolean true | aanvraag SLEEP |
-| setAlarmToAlert | trg | Boolean true | aanvraag ALERT |
-| setAlarmToSchedule | trg | Boolean true | aanvraag SCHEDULE |
-| getAlarmState | trg | null-type, legacy lege string | vraag actuele mode |
-| state | cap | Number | legacy uitgaande capability-update; niet expliciet geregistreerd in setup |
+| Set Alarm State | act | numeric legacy mode | current code applyState, may trigger; verify actual Flow use |
+| handleEufyStateChange | act | Eufy string (trim/lowercase) | update after observed Eufy mode, no new trigger |
+| Get Alarm State | con | numeric result code | new code: fresh confirmed mode only; error when unknown (verify Flow compatibility) |
+| setAlarmToHome | trg | Boolean true | request HOME |
+| setAlarmToAway | trg | Boolean true | request AWAY |
+| setAlarmToSleep | trg | Boolean true | request SLEEP |
+| setAlarmToAlert | trg | Boolean true | request ALERT |
+| setAlarmToSchedule | trg | Boolean true | request SCHEDULE |
+| getAlarmState | trg | null type, legacy empty string | request current mode |
+| state | cap | Number | legacy outbound capability update; not explicitly registered in setup |
 
-Legacy modecodes 0/1/2/3/8/9 en Eufy strings uit hardware.md. Geen disarm-trigger toevoegen zonder besluit over compatibiliteit en Eufy-mapping. Behoud registratie/naam/argumenttype; test device pairing en bestaande Flow-kaarten op echte Homey. Compatibiliteit met een specifieke Homey-versie is nog niet aangetoond.
+Legacy mode codes 0/1/2/3/8/9 and Eufy strings are in hardware.md. Do not add a disarm trigger without a decision on compatibility and Eufy mapping. Preserve registration/name/argument type; test device pairing and existing Flow cards on real Homey. Compatibility with a particular Homey version has not yet been established.
 
-Index, endpoint en envelope-contract: reguliere responses volgens bestaande library met type `t` en value `r`; outgoing emit gebruikt type en argument in JSON. Legacy type-identifiers: String, Number, Boolean, null; act/con/cap/trg. Maak golden fixtures uit de baseline en capture in eigen test-LAN voordat wire protocol als gevalideerd wordt beschouwd.
+Index, endpoint and envelope contract: regular responses follow the existing library using type `t` and value `r`; outgoing emit uses type and argument in JSON. Legacy type identifiers: String, Number, Boolean, null; act/con/cap/trg. Create golden fixtures from the baseline and capture on the owner's test LAN before claiming wire protocol validation.
 
-## Veilige subset en afwijkingen
+## Safe subset and deviations
 
-- Alleen de benodigde application endpoints, discovery, masterregistratie en uitgaande triggers. Geen remote GPIO/configuration, geen generieke raw event uitvoer of willekeurige callbacks.
-- Modus alleen opt-in; netwerkrestricties voor vertrouwde Homey (firewall/VLAN en bronallowlist waar technisch mogelijk); geen toegang vanuit internet of gastnetwerk. IP-allowlist is geen cryptografische authenticatie.
-- Masterregistratie alleen binnen expliciete pairing/configuratieperiode, aan geconfigureerde peer binden; verificatie of bestaande Homey hiermee kan pairen. Nooit willekeurige master accepteren. Geen automatische switch naar MQTT.
-- Voor Set Alarm State valideren we de mode, maken we onderscheid tussen opdracht en status en voorkomen we trigger-lussen. Toetsen-PIN beschermen tegen remote omzeiling waar toepasselijk; beheer van bevoegdheden op Homey blijft noodzakelijk. Bestaande Flow-semantiek expliciet bespreken.
-- Homeyduino heeft geen request-ID ingebouwd. Een valide, verse callback na een aanvraag kan alleen bevestigen dat Eufy de gevraagde mode meldt; geen bewezen oorzaak/gecorreleerde ACK. Bij afwijking of timeout: resync en fout, niet retryen. Bij reconnect geen cache als actuele mode vertrouwen.
-- Geen succesgeluid op netwerk-TCP-succes alleen; state-update uit waargenomen Eufy-mode afleiden.
+- Only required application endpoints, discovery, master registration and outbound triggers. No remote GPIO/configuration, generic raw event output or arbitrary callbacks.
+- Explicit opt-in; network restrictions for trusted Homey (firewall/VLAN and source allowlist where technically possible); no access from the internet or guest network. An IP allowlist is not cryptographic authentication.
+- Master registration only during an explicit pairing/configuration window, bound to configured peer; verify existing Homey can pair under these rules. Never accept arbitrary masters. No automatic switch to MQTT.
+- For Set Alarm State validate mode, distinguish command from status and prevent trigger loops. Prevent remote bypass of keypad PIN where applicable; Homey authorization remains necessary. Discuss existing Flow semantics explicitly.
+- Homeyduino has no built-in request ID. A valid, fresh callback after a request can only confirm that Eufy reports the requested mode; not proven causality or a correlated ACK. On divergence or timeout: resync and error, no retry. Do not trust cached state as current after reconnect.
+- No success sound based solely on TCP success; derive state updates from observed Eufy mode.
 
-## Testen
+## Tests
 
-1. Fixture-tests voor index, registratie, actions/conditions, emits, typed responses en foutpaden.
-2. Onvolledige HTTP, verkeerde types, ongeldige mode, bovenlimiet payloads en garbage UDP veilig afhandelen.
-3. Pairing en herstart Homey/keypad, DHCP-wijziging en resync in afgezonderd eigen testnetwerk.
-4. Alle bestaande Flows vergelijken; Eufy-moduswijziging via Homey en externe app observeren.
-5. Loss of connectivity, timeout, dubbele callback, stale/tegenstrijdige mode en triggerloops testen.
-6. Eigenaar keurt eventuele incompatibiliteit goed voordat oude firmware vervangen wordt.
+1. Fixture tests for index, registration, actions/conditions, emits, typed responses and failures.
+2. Safely handle incomplete HTTP, wrong types, invalid mode, oversized payloads and garbage UDP.
+3. Pairing and restart of Homey/keypad, DHCP changes and resync in an isolated owner-controlled test network.
+4. Compare all existing Flows; observe Eufy mode changes through Homey and external app.
+5. Test connectivity loss, timeout, duplicate callback, stale/conflicting mode and trigger loops.
+6. Owner approves any incompatibility before replacing the old firmware.
 
-Referentie: [officiële Homeyduino-app](https://homey.app/nl-nl/app/com.athom.homeyduino/Homeyduino/).
+Reference: [official Homeyduino app](https://homey.app/nl-nl/app/com.athom.homeyduino/Homeyduino/).

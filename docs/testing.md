@@ -1,68 +1,68 @@
-# Test- en acceptatieplan
+# Test and acceptance plan
 
-Status: alle tests hieronder zijn **nog uit te voeren**. De C++-analyse is niet gelijk aan een build of hardwaretest. Noteer datum, commit, board/revisie, toolchain, backend/HA/Eufy-versie, waarneming en resultaat (PASS / FAIL / BLOCKED / NOT RUN) zonder PIN's of andere secrets.
+Status: all tests below are **not yet run**. The C++ analysis is not equivalent to a build or hardware test. Record date, commit, board/revision, toolchain, backend/HA/Eufy version, observation and result (PASS / FAIL / BLOCKED / NOT RUN) without PINs or other secrets.
 
-## Automatische hosttests
+## Automated host tests
 
-| ID | Scenario | Acceptatie |
+| ID | Scenario | Acceptance |
 |---|---|---|
-| U01 | Alle geldige commandos incl. PIN-only | Exact legacy syntax en juiste mode; 9 pas na goedkeuring |
-| U02 | Verkeerde/lege/niet-numerieke PIN, malformed suffix, overflow, timeout | Geen alarmacties; input wissen |
-| U03 | PIN change herhaaldelijk, write failure, corrupte opslag | Alleen succes bij correcte persist; fail-safe |
-| U04 | Rate limit, reboot in lockout en recovery | Geen bypass, onafhankelijke herstelmogelijkheid |
-| U05 | Startup zonder internet/broker | UNKNOWN/synchronizing, geen bevestigde HOME |
-| U06 | Geldige aanvraag en transport-ACK | Pending; geen nieuwe bevestigde mode/succesgeluid |
-| U07 | Verse matchende Eufy-observatie | Werkelijke status + eenmalige bevestiging |
-| U08 | Timeout, stale, wrong session, duplicate, conflict | Geen false success/replay, resync indien vereist |
-| U09 | Externe Eufy-mode change | Display volgt verse observatie zonder nieuwe trigger |
-| U10 | Backendwissel met pending request | Afbreken; oude sessie ongeldig; nieuwe sync |
-| U11 | Unknown mode/availability expiration | Niet groen of als disarmed tonen |
-| U12 | Fake clock, timer-overflow/reboot, queue overflow | Deterministisch, bounded, safe error |
+| U01 | All valid commands incl. PIN-only | Exact legacy syntax and correct mode; 9 only after approval |
+| U02 | Wrong/empty/nonnumeric PIN, malformed suffix, overflow, timeout | No alarm actions; clear input |
+| U03 | Repeated PIN change, write failure, corrupt storage | Success only on correct persistence; fail safe |
+| U04 | Rate limit, reboot in lockout and recovery | No bypass, independent recovery option |
+| U05 | Startup without internet/broker | UNKNOWN/synchronizing, no confirmed HOME |
+| U06 | Valid request and transport ACK | Pending; no new confirmed mode/success sound |
+| U07 | Fresh matching Eufy observation | Actual state + one-time confirmation |
+| U08 | Timeout, stale, wrong session, duplicate, conflict | No false success/replay, resync if required |
+| U09 | External Eufy mode change | Display follows fresh observation without new trigger |
+| U10 | Backend switch with pending request | Abort; old session invalidated; new sync |
+| U11 | Unknown mode/availability expiration | Do not show green or disarmed |
+| U12 | Fake clock, timer overflow/reboot, queue overflow | Deterministic, bounded, safe error |
 
-## Fysieke tests (op testboard, beide profielen indien beschikbaar)
+## Physical tests (on test board, both profiles if available)
 
-| ID | Scenario | Acceptatie |
+| ID | Scenario | Acceptance |
 |---|---|---|
-| H01 | Koude start + toetsen ingedrukt / randapparatuur aangesloten | Betrouwbare boot; geen ongevraagde acties |
-| H02 | 12 toetsen, debounce, snelle invoer en multi-key/ghosting | Juiste invoer, ambiguïteit afgewezen |
-| H03 | LCD contrast, 84×48 clipping, PIN mask en foutteksten | Leesbaar; geen PIN zichtbaar |
-| H04 | Backlight bij toets, 60s timeout; LED-PWM/500ms legacy toggle | Vergelijkbaar met baseline; unknown/pending onderscheiden |
-| H05 | Buzzer en LED-PWM tegelijkertijd | Geen channel/timer-conflict, input blijft reageren |
-| H06 | USB herstart en power outage | Safe init; PIN/data correct; geen last-state als actuele zekerheid |
-| H07 | Wifi outage, reconnect en snelle toetsen | UI blijft responsief, geen blokkade of replay |
-| H08 | Verbonden vs TLS-handshake en OTA piekheap/stack | Geen OOM/crash; vastgelegde veiligheidsmarges |
+| H01 | Cold start + keys pressed / peripherals attached | Reliable boot; no unsolicited actions |
+| H02 | 12 keys, debounce, fast input and multi-key/ghosting | Correct input, reject ambiguity |
+| H03 | LCD contrast, 84×48 clipping, PIN mask and error texts | Readable; no PIN visible |
+| H04 | Backlight on keypress, 60s timeout; LED PWM/500ms legacy toggle | Comparable to baseline; distinct unknown/pending |
+| H05 | Buzzer and LED PWM simultaneously | No channel/timer conflict, input remains responsive |
+| H06 | USB reboot and power outage | Safe init; PIN/data correct; no last state as current certainty |
+| H07 | WiFi outage, reconnect and fast keypresses | UI remains responsive, no blocking or replay |
+| H08 | Connected vs TLS handshake and OTA peak heap/stack | No OOM/crash; documented safety margins |
 
-## Backendtests
+## Backend tests
 
-| ID | Scenario | Acceptatie |
+| ID | Scenario | Acceptance |
 |---|---|---|
-| M01 | TLS correct / verkeerde certificaat of hostname | Alleen geldig certificaat; geen plaintext fallback |
-| M02 | Per-device ACL en verkeerd topic | Onbevoegde writes/reads geweigerd |
-| M03 | Broker/HA restart, discovery, LWT | Correct device + statusresync; geen duplicate entity |
-| M04 | Stale retained status, duplicate QoS1 request, verlopen sessie | Geen onterechte bevestiging of fysieke replay |
-| M05 | Eufy onbereikbaar terwijl broker online is | Expire/unknown; keypad niet als actuele zekerheid tonen |
-| M06 | Alle zes Eufy-modi, ondersteunde delays en fysieke mode | Mapping per mode aantoonbaar; unsupported geweigerd |
-| M07 | Eufy via onafhankelijke app wijzigen / optimistische HA update | Werkelijke mode volgen; optimistische update niet bevestigen |
-| M08 | Request timeout/conflict met reeds veranderde Eufy-mode | Geen heruitvoering; actuele status resync |
-| Y01 | Homey index, UDP pairing, master en typed actions/conditions | Exact vereiste wire fixtures en echte Homey pairing |
-| Y02 | Bestaande Flows en status capability-update | Werking vergeleken, afwijking goedgekeurd |
-| Y03 | Homey reconnect, restart, duplicate callback en triggerloop | Geen stale ACK of loop; gesynchroniseerd |
-| Y04 | Legacy disabled, netwerkrestricties en geen GPIO RC | Alleen geselecteerde backend actief; ongeautoriseerde acties geweigerd |
+| M01 | Valid TLS / incorrect certificate or hostname | Valid certificate only; no plaintext fallback |
+| M02 | Per-device ACL and incorrect topic | Unauthorized writes/reads rejected |
+| M03 | Broker/HA restart, discovery, LWT | Correct device + state resync; no duplicate entity |
+| M04 | Stale retained status, duplicate QoS1 request, expired session | No false confirmation or physical replay |
+| M05 | Eufy unavailable while broker online | Expire/unknown; keypad does not present state as current certainty |
+| M06 | All six Eufy modes, supported delays and physical mode | Mapping per mode demonstrated; unsupported rejected |
+| M07 | Change Eufy via independent app / optimistic HA update | Follow actual mode; do not confirm optimistic update |
+| M08 | Request timeout/conflict with already changed Eufy mode | No re-execution; resync actual state |
+| Y01 | Homey index, UDP pairing, master and typed actions/conditions | Exact required wire fixtures and real Homey pairing |
+| Y02 | Existing Flows and state capability update | Behavior compared, deviations approved |
+| Y03 | Homey reconnect, restart, duplicate callback and trigger loop | No stale ACK or loop; synchronized |
+| Y04 | Legacy disabled, network restrictions and no GPIO RC | Only selected backend active; unauthorized actions rejected |
 
-Test Homey/HA eerst met fake Eufy of eigen testopstelling, daarna onder toezicht met toestemming voor werkelijke modewijzigingen. Verifieer fysieke mode onafhankelijk van een service-ACK. Niet testen door ongeautoriseerd een echt alarmsysteem uit te schakelen.
+Test Homey/HA first with fake Eufy or the owner's test setup, then under supervision with permission for real mode changes. Verify physical mode independently of a service ACK. Do not test by disabling a real alarm system without authorization.
 
-## Beheer/OTA en CI
+## Management/OTA and CI
 
-| ID | Scenario | Acceptatie |
+| ID | Scenario | Acceptance |
 |---|---|---|
-| A01 | Config provisioning en geheime waarden/logs | Geen secrets in repo, logs, MQTT, HTTP-response |
-| A02 | Verkeerde auth, CSRF en te grote config request | Afwijzen, geen wijziging |
-| A03 | Correct image, verkeerde target, damaged of unsigned image | Alleen geautoriseerde compatibele image |
-| A04 | Afgebroken update / power loss / mislukte self-test | Boot oude gevalideerde slot of USB-recovery |
-| A05 | Rollback naar C++ inclusief data | Werkende baseline op testhardware |
-| C01 | Host fmt/clippy/tests en targetbuild | Pinned reproduceerbare build/test pass |
-| C02 | Minimaal 7 dagen proefgebruik, reconnect-cycles, geheugenmeting | Geen crashes, onbedoelde acties, statusleugens of structurele heapdaling |
+| A01 | Config provisioning and secrets/logs | No secrets in repo, logs, MQTT, HTTP response |
+| A02 | Incorrect auth, CSRF and oversized config request | Reject, no change |
+| A03 | Correct image, wrong target, damaged or unsigned image | Authorized compatible image only |
+| A04 | Interrupted update / power loss / failed self-test | Boot old validated slot or USB recovery |
+| A05 | Rollback to C++ including data | Working baseline on test hardware |
+| C01 | Host fmt/clippy/tests and target build | Pinned reproducible build/test passes |
+| C02 | At least 7-day trial, reconnect cycles, memory measurement | No crashes, unintended actions, misleading status or structural heap decline |
 
-## Releasegate
+## Release gate
 
-Alle kritieke security/alarmlogica, supported hardware en actieve backendscenario's PASS. Ongeteste/unsupported functies expliciet disabled of gelabeld; owner review vereist voor afwijkingen en andere backend. Testbewijs in PR/release-notes, geen claims van certificering. Openstaande BLOCKED/FAIL op kritieke onderdelen blokkeren productie-ingebruikname.
+All critical security/alarm logic, supported hardware and active backend scenarios PASS. Explicitly disable or label untested/unsupported features; owner review required for deviations and other backend. Test evidence in PR/release notes, no certification claims. Outstanding BLOCKED/FAIL on critical items blocks production deployment.

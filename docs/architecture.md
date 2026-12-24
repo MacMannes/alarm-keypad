@@ -1,11 +1,11 @@
-# Architectuur — voorstel
+# Architecture — proposal
 
-## Besluiten
+## Decisions
 
-- Rust met `std` op ESP-IDF, klassieke Xtensa ESP32. Gebruik `esp-idf-svc` en gerelateerde HAL vanuit [esp-rs/esp-idf](https://github.com/esp-rs/esp-idf). Community-onderhouden bindings; pin en test versies; geen claim van huidige buildbaarheid.
-- Cargo workspace: `alarm-core` (host-testbare logica) en `firmware` (ESP32-specifiek). Eerst eenvoudige event-loop met begrensde kanalen en aparte netwerktaken waar nodig; geen zware async-runtime zonder aantoonbare noodzaak.
-- Eén actieve backend (MQTT/HA of Homeyduino), niet beide tegelijk. Backendwissel alleen via bevoegde configuratie, na het afbreken van pending opdrachten en resync; geen automatische failover.
-- Eufy is de fysieke bron van waarheid. Keypad is bedieningsapparaat; geen duplicerend alarm control panel tenzij later expliciet gerechtvaardigd.
+- Rust with `std` on ESP-IDF, classic Xtensa ESP32. Use `esp-idf-svc` and related HAL from [esp-rs/esp-idf](https://github.com/esp-rs/esp-idf). Community-maintained bindings; pin and test versions; no claim of current buildability.
+- Cargo workspace: `alarm-core` (host-testable logic) and `firmware` (ESP32-specific). Start with a simple event loop with bounded channels and separate network tasks where needed; no heavy async runtime without demonstrated need.
+- One active backend (MQTT/HA or Homeyduino), never both at once. Switch backends only through authorized configuration, after aborting pending requests and resynchronizing; no automatic failover.
+- Eufy is the physical source of truth. The keypad is a control device; no duplicate alarm control panel unless explicitly justified later.
 
 ```mermaid
 flowchart TD
@@ -21,49 +21,49 @@ flowchart TD
   C -.-> S["Storage/config interface"]
 ```
 
-## Beoogde modules
+## Planned modules
 
-| Crate/module | Verantwoordelijkheid |
+| Crate/module | Responsibility |
 |---|---|
-| alarm-core/command | Strikte parser, PIN-vrije eventrepresentatie na validatie |
-| alarm-core/pin | PIN-beleid, pogingen, verifier-interface, geen plaintext logging |
-| alarm-core/alarm | Getypeerde mode, verbinding, statusactualiteit en pending request |
-| alarm-core/events | Pure reducer met expliciete events/effecten en tijdinput |
+| alarm-core/command | Strict parser, PIN-free event representation after validation |
+| alarm-core/pin | PIN policy, attempts, verifier interface, no plaintext logging |
+| alarm-core/alarm | Typed mode, connection, state freshness and pending request |
+| alarm-core/events | Pure reducer with explicit events/effects and time input |
 | firmware/hardware | pins, keypad, display, leds, buzzer, backlight |
-| firmware/backend | Gemeenschappelijke contracten en MQTT/Homeyduino-adapters |
+| firmware/backend | Shared contracts and MQTT/Homeyduino adapters |
 | firmware/storage | Versioned NVS, secret provisioning, atomic/verified updates |
-| firmware/wifi | Verbinding, reconnect/backoff, status events |
-| firmware/webserver | Minimale diagnostiek; optionele geauthenticeerde configuratie |
-| firmware/ota | Image-verificatie en update/rollback |
-| home-assistant/ | Pas na integratietests complete config/bridge met placeholders |
+| firmware/wifi | Connection, reconnect/backoff, state events |
+| firmware/webserver | Minimal diagnostics; optional authenticated configuration |
+| firmware/ota | Image verification and update/rollback |
+| home-assistant/ | Complete config/bridge with placeholders, only after integration tests |
 
 ## State model
 
-Gebruik aparte types, conceptueel:
+Use separate types, conceptually:
 - Mode: Home, Away, Sleep, Alert, Schedule, Disarmed.
-- Observatie: mode (optioneel), source, backendSession, freshness marker en ontvangstmoment.
-- PendingRequest: requestId, beoogde mode, monotone deadline, backendSession; één tegelijk.
-- Link: Connecting / Synchronizing / Online / Offline; aparte Eufy/liveness status.
-- UI: derived view van deze gegevens; succesfeedback alleen na passende, recente waarneming.
+- Observation: mode (optional), source, backendSession, freshness marker and receipt time.
+- PendingRequest: requestId, target mode, monotonic deadline, backendSession; one at a time.
+- Link: Connecting / Synchronizing / Online / Offline; separate Eufy/liveness status.
+- UI: derived view of these values; success feedback only after a matching, recent observation.
 
-| Event | Verwacht resultaat |
+| Event | Expected result |
 |---|---|
-| Boot/reconnect | Geen actuele modus aannemen; sync vragen en tonen |
-| Geldige command input, verse backendstatus | Eén verzoek; pending weergeven, bevestigde modus niet overschrijven |
-| API/MQTT transportaccept | Nog steeds pending |
-| Nieuwe gezaghebbende observatie in actieve sessie | Werkelijke mode bijwerken; alleen passend resultaat bevestigt pending |
-| Afwijkende observatie | Werkelijke mode tonen; pending conflict/fout, geen succes |
-| Timeout/disconnect | Pending beëindigen, geen replay; status vervallen of onbekend, resync zodra mogelijk |
-| Onbekende mode / stale / duplicate / verkeerde sessie | Niet als nieuwe bevestiging gebruiken; log alleen diagnostische reden |
-| Externe mode change | Verse werkelijke status tonen, zonder onnodige trigger |
-| Backend switch | Pending ongeldig, buffers legen, nieuwe sync |
+| Boot/reconnect | Do not assume current mode; request sync and show synchronization |
+| Valid command input, fresh backend status | One request; show pending, do not overwrite confirmed mode |
+| API/MQTT transport acceptance | Still pending |
+| New authoritative observation in active session | Update actual mode; only a matching result confirms pending |
+| Divergent observation | Show actual mode; pending conflict/error, no success |
+| Timeout/disconnect | End pending, no replay; expire or invalidate status, resync when possible |
+| Unknown mode / stale / duplicate / wrong session | Do not use as new confirmation; log diagnostic reason only |
+| External mode change | Show fresh actual state without unnecessary trigger |
+| Backend switch | Invalidate pending, clear buffers, resync |
 
-Homey heeft geen native request-ID in het legacy-contract; we kunnen alleen een verse, passende observatie correleren. Er is géén bewijs van causaliteit zonder aanvullende integratie. Zie homeyduino.md. MQTT-bridge moet een werkelijke, niet-optimistische observatie kunnen verkrijgen.
+Homey has no native request ID in its legacy contract; we can only correlate a fresh, matching observation. There is no proof of causality without additional integration. See homeyduino.md. The MQTT bridge must be able to obtain an actual, non-optimistic observation.
 
-## Hardware- en UI-prestaties
+## Hardware and UI performance
 
-Toetsenscan, LED, display en buzzer mogen niet wachten op netwerk-I/O. Queue-capaciteiten en timeouts zijn begrensd en getest; overflow resulteert in veilige fout en resync. Start met single owner voor status en UI, timergebaseerde feedback; geen blocking melodieën in hoofdloop. Meet heap, task stack, reconnect en koude start vóór optimalisatie.
+Keypad scanning, LEDs, display and buzzer must not wait on network I/O. Queue capacities and timeouts are bounded and tested; overflow causes a safe error and resync. Start with a single owner of state and UI, timer-based feedback; no blocking melodies in the main loop. Measure heap, task stack, reconnect and cold start before optimizing.
 
-## Dependencies en tooling
+## Dependencies and tooling
 
-ESP-IDF wifi, HTTP, NVS, MQTT, OTA; LEDC voor buzzer en brightness; `embedded-graphics`/PCD8544-driver indien geschikt; `serde`/`serde_json` voor begrensde JSON. Geen versienummers kiezen voordat toolchain en klassieke ESP32 fysiek getest zijn. Houd bestaande C++ build/workflow als referentie zolang nodig; Rust CI gescheiden.
+ESP-IDF WiFi, HTTP, NVS, MQTT, OTA; LEDC for buzzer and brightness; `embedded-graphics`/PCD8544 driver where suitable; `serde`/`serde_json` for bounded JSON. Choose version numbers only after physically testing the toolchain and classic ESP32. Retain the C++ build/workflow as reference as long as needed; separate Rust CI.

@@ -1,85 +1,85 @@
 # Roadmap — Alarm Keypad Rust
 
-Status: 24 december 2026 — ontwerp, geen Rust-code geïmplementeerd.
+Status: 24 December 2026 — design phase; no Rust code implemented.
 
-Doel: functionele migratie van de bestaande ESP32-firmware zonder hardwarevervanging, met veilige Home Assistant-integratie (MQTT/TLS) en optionele Homeyduino-compatibiliteit. Zie [documentatie-index](docs/README.md).
+Goal: migrate the existing ESP32 firmware without replacing hardware, with secure Home Assistant integration (MQTT/TLS) and optional Homeyduino compatibility. See the [documentation index](docs/README.md).
 
-## Fase 0 — Baseline en voorbereiding
+## Phase 0 — Baseline and preparation
 
-- [x] Statische analyse van alle 29 bestanden op C++-baseline `4ec2336`.
-- [x] Hardwareprofielen, bestaande bediening en relevante Homey-contracten documenteren.
-- [ ] Werkende huidige firmware, flash/partities en eigen configuratie veiligstellen; geen secrets in git.
-- [ ] Home Assistant op ODROID-N2+ en MQTT-broker operationeel krijgen.
-- [ ] Eufy-model, integratie, zes modi, daadwerkelijke status en externe statuswijzigingen verifiëren.
-- [ ] Vaststellen welke Homey Flows en conditiewaarden actief zijn.
-- **Gate:** pinbezetting en statusmapping bevestigd; bewijs van echte Eufy-status; rollback mogelijk.
+- [x] Statically analyze all 29 files at C++ baseline `4ec2336`.
+- [x] Document hardware profiles, existing operation and relevant Homey contracts.
+- [ ] Safely preserve the working firmware, flash/partition information and local configuration; no secrets in git.
+- [ ] Get Home Assistant running on the ODROID-N2+ with an operational MQTT broker.
+- [ ] Verify Eufy model, integration, six modes, actual state and external mode changes.
+- [ ] Identify active Homey Flows and condition values.
+- **Gate:** pin assignments and mode mapping confirmed; evidence of actual Eufy state; rollback possible.
 
-## Fase 1 — Rust proof of concept
+## Phase 1 — Rust proof of concept
 
-- [ ] ESP-IDF Rust-toolchain op macOS pinnen en reproduceerbare build/flash documenteren.
-- [ ] Hello world, GPIO en bootgedrag op de klassieke ESP32 testen.
-- [ ] Beide keypadprofielen, LCD, LED PWM, backlight en buzzer testen.
-- [ ] Wifi + MQTT/TLS certificaatvalidatie, geheugengebruik en firmwaregrootte meten.
-- **Gate:** fysiek werkende I/O en stabiel netwerk, zonder productiemodi te wijzigen.
+- [ ] Pin the ESP-IDF Rust toolchain on macOS and document a reproducible build/flash procedure.
+- [ ] Test hello world, GPIO and boot behavior on the classic ESP32.
+- [ ] Test both keypad profiles, LCD, LED PWM, backlight and buzzer.
+- [ ] Test WiFi and MQTT/TLS certificate validation; measure memory use and firmware size.
+- **Gate:** working physical I/O and stable networking without changing production alarm modes.
 
-## Fase 2 — Alarm core
+## Phase 2 — Alarm core
 
-- [ ] Host-testbare Rust-crate maken; enum voor modi, afzonderlijke verbinding en pending request.
-- [ ] Strict parser, beperkte buffer en input timeout; compatibele toetsenbediening.
-- [ ] PIN provisioning/verificatie, pogingen limiteren, persistence-interface.
-- [ ] State machine: startup, resync, timeout, dubbele/stale resultaten en externe veranderingen.
-- [ ] Unit tests, fake clock en fake backend.
-- **Gate:** unit tests pass; geen optimistic state of opdracht bij ongeldige invoer.
+- [ ] Create a host-testable Rust crate; typed modes, separate connection state and pending request.
+- [ ] Strict parser, bounded buffer and input timeout; compatible keypad operation.
+- [ ] PIN provisioning/verification, attempt limiting and persistence interface.
+- [ ] State machine: startup, resync, timeout, duplicate/stale results and external changes.
+- [ ] Unit tests, fake clock and fake backend.
+- **Gate:** unit tests pass; no optimistic state or commands on invalid input.
 
-## Fase 3 — Home Assistant backend
+## Phase 3 — Home Assistant backend
 
-- [ ] MQTT-contract implementeren, TLS en per-device ACL testen.
-- [ ] Discovery, LWT, reconnect en resync; HA-side bridge/configuratie.
-- [ ] Eufy-mapping per expliciet bevestigde modus; geen ongefundeerde entity-ID's.
-- [ ] HA-broker- en Eufy-storingen, echte bevestiging en replaybeveiliging testen.
-- **Gate:** echte mode bevestigd vóór succesfeedback; outage veilig afgehandeld.
+- [ ] Implement MQTT contract and test TLS and per-device ACLs.
+- [ ] Discovery, LWT, reconnect and resync; HA-side bridge/configuration.
+- [ ] Eufy mapping for each explicitly verified mode; no invented entity IDs.
+- [ ] Test HA/broker/Eufy outages, actual confirmation and replay protection.
+- **Gate:** actual mode confirmed before success feedback; outages handled safely.
 
-## Fase 4 — Homeyduino compatibiliteit
+## Phase 4 — Homeyduino compatibility
 
-- [ ] Minimale UDP discovery, index, registratie, actions/condition, triggers.
-- [ ] Fixture-tests tegen bestaand wire protocol; alle echte Homey Flows testen.
-- [ ] Opt-in/netwerkrestricties en expliciete backendkeuze; geen remote GPIO.
-- **Gate:** eigenaar accepteert eventuele compatibiliteitsafwijkingen en legacy-risico.
+- [ ] Minimal UDP discovery, index, registration, actions/condition and triggers.
+- [ ] Fixture tests against existing wire protocol; test all actual Homey Flows.
+- [ ] Opt-in/network restrictions and explicit backend selection; no remote GPIO.
+- **Gate:** owner accepts any compatibility deviations and legacy risk.
 
-## Fase 5 — Configuratie en beheer
+## Phase 5 — Configuration and management
 
-- [ ] NVS-versieschema en provisioning; fail-safe bij ontbrekende/corrupte data.
-- [ ] Diagnostiek, uptime, firmwareversie en optionele beveiligde configuratiepagina.
-- [ ] PIN wijzigen/reboot via keypad, succesvolle opslag bevestigen.
-- **Gate:** reset, herstart en configuratiemigratie getest; geen geheimen in logs.
+- [ ] NVS schema versioning and provisioning; fail safe on missing/corrupt data.
+- [ ] Diagnostics, uptime, firmware version and optional authenticated configuration page.
+- [ ] PIN change/reboot using keypad; verify successful persistence.
+- **Gate:** reset, reboot and configuration migration tested; no secrets in logs.
 
-## Fase 6 — OTA en releasebeveiliging
+## Phase 6 — OTA and release security
 
-- [ ] Flash/partities meten en vastleggen; A/B OTA indien hardware en imagegrootte passen.
-- [ ] Authenticatie, integriteit/verificatie, rollback en lokale recovery.
-- [ ] Afgebroken update, foutieve image en power loss veilig testen.
-- **Gate:** herstel via USB en rollback succesvol voor release. Geen onomkeerbare eFuse-wijziging.
+- [ ] Measure and document flash/partitions; A/B OTA if hardware and image size allow.
+- [ ] Authentication, image integrity/verification, rollback and local recovery.
+- [ ] Safely test interrupted update, invalid image and power loss.
+- **Gate:** successful USB recovery and rollback before release. No irreversible eFuse changes.
 
-## Fase 7 — Acceptatie en ingebruikname
+## Phase 7 — Acceptance and deployment
 
-- [ ] Host- en ESP32-builds in CI; echte acceptatietestmatrix invullen.
-- [ ] Beide hardwareprofielen testen indien fysiek beschikbaar.
-- [ ] Minimaal zeven dagen proefgebruik met aparte testopstelling of onder toezicht.
-- [ ] Werking vergelijken met C++-baseline; afwijkingen door eigenaar goedgekeurd.
-- [ ] Release/merge expliciet laten goedkeuren.
-- **Gate:** alle kritieke criteria pass; originele firmware herstelbaar.
+- [ ] Host and ESP32 builds in CI; complete real acceptance test matrix.
+- [ ] Test both hardware profiles if physically available.
+- [ ] At least seven days of trial use in a separate test setup or under supervision.
+- [ ] Compare behavior with C++ baseline; owner approves deviations.
+- [ ] Obtain explicit release/merge approval.
+- **Gate:** all critical criteria pass; original firmware remains recoverable.
 
-## Openstaande beslissingen
+## Open decisions
 
-| Onderwerp | Status |
+| Topic | Status |
 |---|---|
-| Actief hardwareprofiel | KEYPAD_2 in C++; fysieke bevestiging vereist |
-| Flashgrootte en partitie-indeling | Niet gemeten |
-| Eufy HomeBase-model en HA-integratie | Niet bevestigd |
-| HOME vs DISARMED en custom/schedule-mapping | Verificatie vereist |
-| Homey Flow-afhankelijkheden en apparaatidentiteit | Niet op live Homey getest |
-| PIN lengte, recovery en rate-limit beleid | Veilig ontwerpvoorstel in security.md; eigenaar keurt goed |
-| Opslagbeveiliging en secure boot | Apart besluit na hardware- en recoveryonderzoek |
-| Webconfiguratie | Latere uitbreiding; geen volledige oude webinterface |
+| Active hardware profile | KEYPAD_2 in C++; physical confirmation required |
+| Flash size and partition layout | Not measured |
+| Eufy HomeBase model and HA integration | Not confirmed |
+| HOME vs DISARMED and custom/schedule mapping | Verification required |
+| Homey Flow dependencies and device identity | Not tested on live Homey |
+| PIN length, recovery and rate-limit policy | Security proposal in security.md; owner approval required |
+| Storage protection and secure boot | Separate decision after hardware/recovery assessment |
+| Web configuration | Later extension; no full existing configuration UI |
 
-Schatting: 30–58 ontwikkeluren exclusief duurtests; afhankelijk van hardware, integratie en beschikbare ontwikkelomgeving. Geen vaste planning of releasebelofte.
+Estimate: 30–58 development hours excluding long-running tests; dependent on hardware, integrations and local tooling. No committed schedule or release date.
